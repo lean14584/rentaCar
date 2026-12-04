@@ -92,6 +92,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('clientes'), 403);
+
         $this->validate();
 
         $cliente = $this->editingId ? Cliente::findOrFail($this->editingId) : new Cliente;

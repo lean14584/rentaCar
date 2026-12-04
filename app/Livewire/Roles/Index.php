@@ -3,6 +3,7 @@
 namespace App\Livewire\Roles;
 
 use App\Support\Pantallas;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -54,6 +55,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('roles-permisos'), 403);
+
         $this->validate();
 
         $role = $this->editingId ? Role::findOrFail($this->editingId) : new Role(['guard_name' => 'web']);
@@ -70,6 +73,8 @@ class Index extends Component
 
     public function delete(Role $role): void
     {
+        abort_unless(Auth::user()->can('roles-permisos'), 403);
+
         if ($role->users()->exists()) {
             session()->flash('error', 'No se puede borrar: hay usuarios con este rol asignado.');
 

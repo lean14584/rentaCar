@@ -57,6 +57,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('marcas'), 403);
+
         $this->validate();
 
         $marca = $this->editingId ? Marca::findOrFail($this->editingId) : new Marca;

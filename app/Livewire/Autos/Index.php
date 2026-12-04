@@ -105,6 +105,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('autos'), 403);
+
         $this->validate();
 
         $auto = $this->editingId ? Auto::findOrFail($this->editingId) : new Auto;

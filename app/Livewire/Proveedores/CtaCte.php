@@ -72,6 +72,8 @@ class CtaCte extends Component
 
     public function registrarPago(): void
     {
+        abort_unless(Auth::user()->can('proveedores'), 403);
+
         $this->validate();
 
         DB::transaction(function () {
@@ -100,6 +102,7 @@ class CtaCte extends Component
 
     public function delete(ProveedorCtaCte $movimiento): void
     {
+        abort_unless(Auth::user()->can('proveedores'), 403);
         abort_unless($movimiento->proveedor_id === $this->proveedor->id, 403);
         abort_unless($movimiento->esManual(), 403);
 

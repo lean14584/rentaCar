@@ -4,6 +4,7 @@ namespace App\Livewire\Gastos\Seguros;
 
 use App\Models\Auto;
 use App\Models\Seguro;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -68,6 +69,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $this->validate();
 
         $seguro = $this->editingId ? Seguro::findOrFail($this->editingId) : new Seguro;
@@ -86,6 +89,8 @@ class Index extends Component
 
     public function delete(Seguro $seguro): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $seguro->delete();
         session()->flash('status', 'Seguro eliminado.');
     }

@@ -88,6 +88,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('usuarios'), 403);
+
         $this->validate();
 
         $user = $this->editingId ? User::findOrFail($this->editingId) : new User;
@@ -122,6 +124,8 @@ class Index extends Component
 
     public function delete(User $user): void
     {
+        abort_unless(Auth::user()->can('usuarios'), 403);
+
         if ($user->id === Auth::id()) {
             session()->flash('error', 'No podés borrar tu propio usuario.');
 

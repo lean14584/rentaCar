@@ -206,18 +206,25 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('alquileres'), 403);
+
         $this->validate();
 
-        $superpuesto = Alquiler::superpuestoCon((int) $this->auto_id, $this->fecha_inicio, $this->fecha_fin, $this->editingId)->exists();
+        $superpuesto = null;
 
-        if ($superpuesto) {
-            $this->addError('fecha_inicio', 'Este auto ya tiene otro alquiler activo que se cruza con esas fechas.');
+        DB::transaction(function () use (&$superpuesto) {
+            // Lockeamos la fila del auto para serializar contra cualquier otra
+            // reserva concurrente del MISMO auto: mientras esta transacción
+            // no termine, otra que intente guardar un alquiler para este
+            // auto_id queda esperando acá antes de poder siquiera chequear
+            // superposición — así no entran dos reservas cruzadas a la vez.
+            $auto = Auto::whereKey($this->auto_id)->lockForUpdate()->firstOrFail();
 
-            return;
-        }
+            if (Alquiler::superpuestoCon((int) $this->auto_id, $this->fecha_inicio, $this->fecha_fin, $this->editingId)->exists()) {
+                $superpuesto = true;
 
-        DB::transaction(function () {
-            $auto = Auto::findOrFail($this->auto_id);
+                return;
+            }
 
             $alquiler = $this->editingId ? Alquiler::findOrFail($this->editingId) : new Alquiler(['estado' => 'Activo']);
             $alquiler->fill([
@@ -286,6 +293,12 @@ class Index extends Component
                 ClienteCtaCte::where('alquiler_id', $alquiler->id)->delete();
             }
         });
+
+        if ($superpuesto) {
+            $this->addError('fecha_inicio', 'Este auto ya tiene otro alquiler activo que se cruza con esas fechas.');
+
+            return;
+        }
 
         $mensaje = $this->editingId ? 'Alquiler actualizado.' : 'Alquiler creado.';
 

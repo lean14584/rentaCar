@@ -84,6 +84,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('proveedores'), 403);
+
         $this->validate();
 
         $proveedor = $this->editingId ? Proveedor::findOrFail($this->editingId) : new Proveedor;

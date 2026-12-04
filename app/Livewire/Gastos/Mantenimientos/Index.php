@@ -115,6 +115,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $this->validate();
 
         // Carbon 3 (Laravel 13) devuelve diffInDays con signo según la
@@ -195,6 +197,8 @@ class Index extends Component
 
     public function finalizar(Mantenimiento $mantenimiento): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         DB::transaction(function () use ($mantenimiento) {
             $mantenimiento->update(['estado' => 'Finalizada']);
 
@@ -208,6 +212,8 @@ class Index extends Component
 
     public function delete(Mantenimiento $mantenimiento): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         DB::transaction(function () use ($mantenimiento) {
             $autoId = $mantenimiento->auto_id;
             $mantenimiento->delete();

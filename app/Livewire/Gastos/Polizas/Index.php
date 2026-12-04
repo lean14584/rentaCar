@@ -4,6 +4,7 @@ namespace App\Livewire\Gastos\Polizas;
 
 use App\Models\Auto;
 use App\Models\Poliza;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -64,6 +65,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $this->validate();
 
         $poliza = $this->editingId ? Poliza::findOrFail($this->editingId) : new Poliza;
@@ -81,6 +84,8 @@ class Index extends Component
 
     public function delete(Poliza $poliza): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $poliza->delete();
         session()->flash('status', 'Póliza eliminada.');
     }

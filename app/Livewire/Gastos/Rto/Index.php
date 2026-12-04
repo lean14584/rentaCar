@@ -80,6 +80,8 @@ class Index extends Component
 
     public function save(): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $this->validate();
 
         DB::transaction(function () {
@@ -116,6 +118,8 @@ class Index extends Component
 
     public function delete(Rto $rto): void
     {
+        abort_unless(Auth::user()->can('gastos'), 403);
+
         $rto->delete();
         session()->flash('status', 'RTO eliminada.');
     }
